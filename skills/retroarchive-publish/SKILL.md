@@ -43,6 +43,8 @@ Find the code's VERSION constant (for PyS60 apps: `pys60/<app>.py`), the README,
 
 **Platform dependency check (every app, every release).** Every app must target "S60 3rd Edition" as a whole, never FP1 or FP2 alone, so it installs on the N82 (FP1) and N79 (FP2). The `.sis` must depend only on platform UID `0x101F7961` (S60 3rd Edition, version 0.0.0 = any). Never add `0x1028315F` (S60 3.2/5th) or a version floor. `ensymble py2sis` writes the right thing by itself; for hand-written `.pkg` files use `[0x101F7961], 0, 0, 0, {"Series60ProductID"}`. Verify by zlib-inflating the built `.sis` and searching for `61 79 1f 10` (present) and `5f 31 28 10` (absent). Native code must also be compile-checked against the FP1 SDK (`. symbian-s60v3-toolchain/env-fp1.sh`, scratch copy), with an `_fp1` variant for FP2-only APIs. State "S60 3rd Edition (FP1 and FP2)" in the README and site entry, and say plainly what is missing on FP1.
 
+**UID check (every Symbian app, every release).** Before building the release SIS, run `sh /home/manoja/nokia_n79/tools/check_uids.sh`. If it exits non-zero (UID clash, a UID missing from `/home/manoja/nokia_n79/UIDS.md`, or an unused active entry), stop the release and report the problem lines to the owner. Do not build, release or deploy until it passes.
+
 ### A2. Bring everything up to date
 - Run the tests (`sh pys60/tests/run.sh`) and fix or report failures. Do not release failing code.
 - Update the README: feature list, install steps, requirements, known issues, screenshots section. Keep what is true, fix what is stale. Write plain, friendly text, no AI-sounding filler.
