@@ -80,6 +80,13 @@ Goal: anything reusable that the owner built should become its own public repo s
 6. **Release**: tag and `gh release create` with useful assets (source zip is automatic; add built .pyd/.sis/tools only when built and checked), notes in plain language. For app releases, attach the app's .sis and `SHA256SUMS.txt`.
 7. Append the repo to `/home/manoja/nokia_n79/opensource/INDEX.md` (re-read before writing; append, never overwrite).
 
+## Version shown everywhere = the app's own latest version
+The owner wants the **latest version of the app itself** shown everywhere: the site's app page, RetroStore (`catalog.txt`), the README, release titles and notes. Never let a project-wide release tag stand in for it. Rules:
+- The version of record is the **primary installable's own version** (the number in its VERSION constant / `.sis` package version, e.g. native RetroSync `1.0.5`), not the GitHub tag. Several components (Android APK, native app, older Python app, computer daemon) can have different numbers: list each in the description with its own number, and show the **main Nokia installable's** number as the app's version.
+- Best case: tag the release with the same number as the primary installable (`v1.0.5` for a `.sis` 1.0.5) so nothing needs overriding. When a release tag names a bundle (for example `v1.1.0`) and the installable has its own number, set `catalogVersion: <installable version>` in the app's YAML. `src/lib/catalog.ts` then uses it for the page and `catalog.txt` (RetroStore) instead of the tag. Update `catalogVersion` on every release; a stale override is a bug.
+- Same rule for `released:`/changelog notes: say which component's version each line is about.
+- After `npm run build`, check the number everywhere it is shown: `grep -P "^(app|game)\t<slug>\t" dist/catalog.txt | cut -f4`, the app page (`dist/apps/<slug>/index.html`) and the phone page, and compare with the built `.sis`/`.apk` versions. They must all say the latest one. Mention the numbers in the final report.
+
 ## The concise summary (`summary`, required for every app and game)
 Every entry in `src/content/apps/` must have `summary:` right under `tagline:`. The site build fails without it (schema: 30 to 260 characters), because the RetroStore phone app shows it on each app's page. Write it every time you add or update an app, own or third-party:
 - 1 or 2 plain sentences, no markdown, no links, no emoji, ASCII punctuation only (the phone font has no curly quotes or dashes; the catalogue converts them anyway).
